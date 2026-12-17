@@ -9,11 +9,15 @@ jobs:
       - name: Checkout config repo
         uses: actions/checkout@v4
 
+      # Pinned to a MoErgo release tag so a firmware build is reproducible and
+      # upstream changes arrive only when this ref is bumped on purpose. Newer
+      # releases: https://github.com/moergo-sc/zmk/releases (v26.09 == main as
+      # of 2026-12-17). Bumping it means reflashing the dongle AND both halves.
       - name: Checkout MoErgo ZMK distribution
         uses: actions/checkout@v4
         with:
           repository: moergo-sc/zmk
-          ref: main
+          ref: v26.09
           path: src
 
       - name: Copy custom shields into ZMK
