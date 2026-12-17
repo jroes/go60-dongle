@@ -69,7 +69,8 @@ shields/
 ## Building
 
 Firmware builds in GitHub Actions (no local Nix needed). The workflow checks out
-`moergo-sc/zmk`, copies the shields in, and runs the MoErgo Nix build to produce
+`moergo-sc/zmk` at a pinned release tag (`ref:` in `.github/workflows/build.yml`,
+currently `v26.09`), copies the shields in, and runs the MoErgo Nix build to produce
 three artifacts:
 
 - `go60_dongle.uf2`
@@ -81,7 +82,7 @@ Push, open the **Actions** tab, and download the `go60-dongle-firmware` artifact
 To build locally (needs Nix + Docker like the stock Go60 config):
 
 ```bash
-git clone https://github.com/moergo-sc/zmk src
+git clone -b v26.09 https://github.com/moergo-sc/zmk src
 cp -r shields/* src/app/boards/shields/
 nix-build config -o result
 ls result/*.uf2
