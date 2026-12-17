@@ -487,6 +487,7 @@
 
 
         layer_Base {
+            display-name = "Base";
             bindings = <
             &kp EQUAL                         &kp N1                        &kp N2                          &kp N3                              &kp N4  &kp N5                                                                                                                                                                                                          &kp N6                            &kp N7                           &kp N8                         &kp N9                            &kp N0          &kp MINUS
             &kp GRAVE                          &kp Q  &HRM_left_ring_v1_TKZ RALT W                           &kp E                               &kp R   &kp T                                                                                                                                                                                                           &kp Y                             &kp U                            &kp I  &HRM_right_ring_v1_TKZ RALT O                             &kp P  &kp LC(LA(LSHFT))
@@ -498,6 +499,7 @@
         };
 
         layer_Navigation {
+            display-name = "Navigation";
             bindings = <
      &none      &none       &none       &none      &none          &none                                                             &none        &none       &none      &none       &none      &none
      &none  &kp LC(Z)   &kp LC(X)   &kp LC(C)  &kp LC(V)  &kp LC(LS(Z))                                                        &kp K_REDO  &kp K_PASTE  &kp K_COPY  &kp K_CUT  &kp K_UNDO      &none
@@ -509,6 +511,7 @@
         };
 
         layer_Mouse {
+            display-name = "Mouse";
             bindings = <
   &none      &none     &none     &none      &none   &none                                                                     &none           &none           &none            &none       &none   &none
   &none      &none  &kp RALT     &none      &none   &none                                                                &kp K_REDO     &kp K_PASTE      &kp K_COPY        &kp K_CUT  &kp K_UNDO   &none
@@ -520,6 +523,7 @@
         };
 
         layer_Symbols {
+            display-name = "Symbols";
             bindings = <
   &none                &none       &none       &none       &none          &none                                                                     &none      &none     &none     &none      &none   &none
   &none         &kp LS(LBKT)  &kp LS(N7)  &kp LS(N8)  &kp LS(N9)   &kp LS(RBKT)                                                                     &none      &none     &none  &kp RALT      &none   &none
@@ -531,6 +535,7 @@
         };
 
         layer_Numbers {
+            display-name = "Numbers";
             bindings = <
   &none      &none   &none   &none    &none      &none                                                         &none      &none     &none     &none      &none   &none
   &none   &kp LBKT  &kp N7  &kp N8   &kp N9   &kp RBKT                                                         &none      &none     &none  &kp RALT      &none   &none
@@ -542,6 +547,7 @@
         };
 
         layer_Function {
+            display-name = "Function";
             bindings = <
   &none    &none   &none   &none   &none      &none                                                         &none      &none     &none     &none      &none   &none
   &none  &kp F12  &kp F7  &kp F8  &kp F9  &kp PSCRN                                                         &none      &none     &none  &kp RALT      &none   &none
@@ -553,10 +559,11 @@
         };
 
         layer_Magic {
+            display-name = "Magic";
             bindings = <
   &bt BT_CLR     &kp C_BRI_DN     &kp C_BRI_UP       &kp C_PREV       &kp C_NEXT         &kp C_PP                                                        &kp C_MUTE  &kp C_VOL_DN  &kp C_VOL_UP   &none   &none     &bt BT_CLR_ALL
  &bootloader  &trans  &trans  &trans  &trans  &trans                                                             &none         &none         &none   &none   &none        &bootloader
-  &sys_reset  &trans  &trans  &trans  &trans  &trans                                                             &none         &none         &none   &none   &none         &sys_reset
+  &sys_reset  &trans  &studio_unlock  &trans  &trans  &trans                                                             &none         &none         &none   &none   &none         &sys_reset
        &none            &none            &none            &none            &none            &none                                                             &none         &none         &none   &none   &none  &to LAYER_Factory
                                          &none            &bt_3            &bt_2                                                                                            &none         &none   &none
                                                                                                     &bt_0   &bt_1  &out OUT_USB   &none   &none   &none
@@ -564,6 +571,7 @@
         };
 
         layer_Factory {
+            display-name = "Factory";
             bindings = <
  &kp N0  &kp N4  &kp N8  &kp N3  &kp N8  &kp N3                                                  &kp N3  &kp N8  &kp N3  &kp N8  &kp N4  &kp N0
  &kp N1  &kp N5  &kp N9  &kp N4  &kp N9  &kp N4                                                  &kp N4  &kp N9  &kp N4  &kp N9  &kp N5  &kp N1
