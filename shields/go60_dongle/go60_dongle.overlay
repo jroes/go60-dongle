@@ -102,6 +102,16 @@
 
 &xiao_serial { status = "disabled"; };
 
+/*
+ * Second USB interface: a CDC ACM serial port that the go60_battery_serial
+ * module answers on with both halves' battery levels (bin/go60-battery reads it).
+ */
+&zephyr_udc0 {
+    go60_battery_uart: go60_battery_uart {
+        compatible = "zephyr,cdc-acm-uart";
+    };
+};
+
 &adc {
     status = "okay";
 };
