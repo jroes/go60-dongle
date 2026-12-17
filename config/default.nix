@@ -19,6 +19,8 @@ let
     board = "seeeduino_xiao_ble";
     shield = "go60_dongle";
     keymap = "${config}/go60_dongle.keymap";
+    # Zephyr module that reports both halves' battery levels over USB serial.
+    extraModules = [ "${../modules/go60_battery_serial}" ];
   };
 
   # Left half converted from central to BLE peripheral.

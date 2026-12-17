@@ -1,0 +1,12 @@
+config GO60_BATTERY_SERIAL
+    bool "Report split peripheral battery levels over a USB serial port"
+    depends on ZMK_SPLIT_ROLE_CENTRAL
+    depends on ZMK_SPLIT_BLE_CENTRAL_BATTERY_LEVEL_FETCHING
+    depends on USB_CDC_ACM && UART_INTERRUPT_DRIVEN
+    help
+      Answers any byte received on the go60_battery_uart CDC ACM port with one
+      line holding every peripheral's last battery level, e.g.
+        GO60BAT 1 0:L:85 1:R:72
+      Fields are <slot>:<side>:<percent>, where side is L/R once a key press
+      from that half has been seen (? before that) and percent is "-" while the
+      half is disconnected or has not reported yet.

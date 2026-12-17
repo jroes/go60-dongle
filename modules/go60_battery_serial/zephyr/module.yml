@@ -1,0 +1,4 @@
+name: go60-battery-serial
+build:
+  cmake: .
+  kconfig: Kconfig

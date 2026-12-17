@@ -1,0 +1,161 @@
+#!/usr/bin/env python3
+"""Print the battery level of both Go60 halves, read from the USB dongle.
+
+The dongle firmware (modules/go60_battery_serial) exposes a USB serial port and
+answers any byte with a line like
+
+    GO60BAT 1 0:L:85 1:R:72
+
+meaning peripheral slot 0 is the left half at 85 %, slot 1 the right half at
+72 %. A side shows as "?" until a key on that half has been pressed since the
+dongle booted, so the last known slot->side mapping is cached in
+~/.cache/go60-battery.json and reused.
+
+Standard library only, so the macOS system python3 is enough.
+"""
+
+import argparse
+import glob
+import json
+import os
+import re
+import select
+import subprocess
+import sys
+import termios
+import time
+import tty
+
+PRODUCT_NAME = "Go60 Dongle"
+CACHE_PATH = os.path.expanduser("~/.cache/go60-battery.json")
+LINE_RE = re.compile(r"GO60BAT 1((?: \d+:[LR?]:(?:\d+|-))+)")
+
+
+def find_ports():
+    """Serial ports belonging to the dongle, according to the IORegistry."""
+    try:
+        out = subprocess.run(
+            ["ioreg", "-r", "-l", "-n", PRODUCT_NAME],
+            capture_output=True, text=True, timeout=5,
+        ).stdout
+    except (OSError, subprocess.TimeoutExpired):
+        out = ""
+    ports = re.findall(r'"IOCalloutDevice" = "(/dev/cu\.[^"]+)"', out)
+    # Keep order, drop duplicates.
+    return list(dict.fromkeys(ports))
+
+
+def query(port, timeout):
+    fd = os.open(port, os.O_RDWR | os.O_NOCTTY | os.O_NONBLOCK)
+    try:
+        tty.setraw(fd)
+        termios.tcflush(fd, termios.TCIOFLUSH)
+        buf = b""
+        deadline = time.monotonic() + timeout
+        next_send = 0.0
+        while time.monotonic() < deadline:
+            now = time.monotonic()
+            if now >= next_send:
+                os.write(fd, b"?")
+                next_send = now + 1.0
+            ready, _, _ = select.select([fd], [], [], 0.1)
+            if ready:
+                try:
+                    buf += os.read(fd, 256)
+                except BlockingIOError:
+                    pass
+                matches = LINE_RE.findall(buf.decode("ascii", "replace"))
+                if matches:
+                    return matches[-1]
+        return None
+    finally:
+        os.close(fd)
+
+
+def parse(fields):
+    halves = []
+    for item in fields.split():
+        slot, side, level = item.split(":")
+        halves.append({
+            "slot": int(slot),
+            "side": side,
+            "level": None if level == "-" else int(level),
+        })
+    return halves
+
+
+def apply_side_cache(halves):
+    try:
+        with open(CACHE_PATH) as f:
+            cache = json.load(f)
+    except (OSError, ValueError):
+        cache = {}
+
+    known = {str(h["slot"]): h["side"] for h in halves if h["side"] in ("L", "R")}
+    if known and known != cache:
+        os.makedirs(os.path.dirname(CACHE_PATH), exist_ok=True)
+        with open(CACHE_PATH, "w") as f:
+            json.dump({**cache, **known}, f)
+        cache = {**cache, **known}
+
+    for h in halves:
+        if h["side"] == "?" and cache.get(str(h["slot"])) in ("L", "R"):
+            h["side"] = cache[str(h["slot"])]
+            h["side_from_cache"] = True
+    return halves
+
+
+def render(halves):
+    names = {"L": "Left", "R": "Right"}
+    order = {"L": 0, "R": 1, "?": 2}
+    rows = []
+    for h in sorted(halves, key=lambda h: (order[h["side"]], h["slot"])):
+        name = names.get(h["side"], "Slot %d" % h["slot"]) + ":"
+        level = "%3d%%" % h["level"] if h["level"] is not None else "not connected"
+        rows.append((name, level))
+    width = max(len(name) for name, _ in rows)
+    lines = ["%-*s %s" % (width, name, level) for name, level in rows]
+    if any(h["side"] == "?" for h in halves):
+        lines.append("(press a key on each half once so the dongle learns which is which)")
+    return "\n".join(lines)
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("--port", help="serial device (default: find the Go60 Dongle)")
+    ap.add_argument("--json", action="store_true", help="print JSON")
+    ap.add_argument("--raw", action="store_true", help="print the dongle's raw line")
+    ap.add_argument("--timeout", type=float, default=3.0, help="seconds to wait per port")
+    args = ap.parse_args()
+
+    ports = [args.port] if args.port else find_ports()
+    if not ports:
+        if glob.glob("/dev/cu.usbmodem*"):
+            hint = " (pass --port /dev/cu.usbmodem... to try one directly)"
+        else:
+            hint = ""
+        sys.exit("go60-battery: no serial port from '%s' found; is the dongle plugged in "
+                 "and flashed with battery-serial firmware?%s" % (PRODUCT_NAME, hint))
+
+    errors = []
+    for port in ports:
+        try:
+            fields = query(port, args.timeout)
+        except OSError as e:
+            errors.append("%s: %s" % (port, e))
+            continue
+        if fields is None:
+            errors.append("%s: no answer" % port)
+            continue
+        if args.raw:
+            print("GO60BAT 1" + fields)
+            return
+        halves = apply_side_cache(parse(fields))
+        print(json.dumps(halves) if args.json else render(halves))
+        return
+
+    sys.exit("go60-battery: " + "; ".join(errors))
+
+
+if __name__ == "__main__":
+    main()
