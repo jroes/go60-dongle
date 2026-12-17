@@ -152,6 +152,34 @@ To flash just the dongle with this:
 4. The halves reconnect on their own (bonds are kept). Press a key on each half,
    then run `go60-battery`.
 
+## ZMK Studio (live keymap edits)
+
+The dongle is built with [ZMK Studio](https://zmk.studio) over USB, so layer
+bindings can be changed live from the Studio Mac app or zmk.studio in Chrome,
+with no reflash.
+
+1. Plug the dongle into the Mac and open Studio; pick the "Go60 Dongle" serial port.
+2. Unlock it: hold the Magic key and press **S** (`&studio_unlock`).
+3. Edit bindings, then **Save** (Studio keeps changes on the dongle).
+
+What Studio can't edit yet stays in `config/go60_dongle.keymap`:
+- combos
+- hold-tap timings (home-row mods)
+- tap-dance and macro contents
+- trackpad scaling and scroll settings
+
+Change those in the file and reflash the dongle. Once Studio has saved changes,
+**layer bindings** in the `.keymap` file are ignored until "Restore Stock
+Settings" in Studio, so keep bindings in one place. The halves never need
+reflashing for keymap changes.
+
+## Sleep on the halves
+
+The halves go into deep sleep after 30 minutes without a keypress
+(`CONFIG_ZMK_IDLE_SLEEP_TIMEOUT` in the peripheral `.conf` files). Press any key
+to wake a half; it reboots and reconnects to the dongle, so that first press may
+only wake it. The trackpad can't wake a half.
+
 ## Notes / troubleshooting
 
 Confirmed working on hardware (keys + both trackpads + a full custom keymap). If
