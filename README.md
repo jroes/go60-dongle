@@ -63,6 +63,10 @@ shields/
                          # two trackpad proxies + listeners, central role
   go60_lh_peripheral/    # left half: central -> peripheral, forward left pad @reg 1
   go60_rh_peripheral/    # right half: stays peripheral, wired split disabled
+modules/
+  go60_battery_serial/   # dongle-side Zephyr module: halves' battery -> USB serial
+bin/
+  go60-battery           # Mac command that reads it
 .github/workflows/build.yml
 ```
 
@@ -104,6 +108,49 @@ onto it.
 
 > Reverting to a normal Go60 is just reflashing the stock `go60.uf2` to both
 > halves from the official Go60 config.
+
+## Battery levels on the Mac
+
+MoErgo shows battery on the halves' RGB, which is off in this setup, and macOS
+only sees the dongle as a USB keyboard/mouse. So the dongle reports both halves'
+levels on a second USB interface, a serial port, and `bin/go60-battery` reads it:
+
+```
+$ go60-battery
+Left:   85%
+Right:  72%
+```
+
+How it works: the dongle (split central) fetches each half's BLE battery level
+(`CONFIG_ZMK_SPLIT_BLE_CENTRAL_BATTERY_LEVEL_FETCHING`). The
+`modules/go60_battery_serial` Zephyr module keeps the last level per peripheral
+and answers any byte on the `go60_battery_uart` CDC ACM port with a line such as
+`GO60BAT 1 0:L:85 1:R:72`. Only the **dongle** needs reflashing; the halves
+already expose their battery over BLE.
+
+Left/right: the dongle numbers the halves in bonding order, not by side, so it
+learns which is which from key presses (which columns each half sends). Right
+after the dongle boots, press any key on either half once; the script also
+caches the last mapping in `~/.cache/go60-battery.json`.
+
+Install the command (it only needs the macOS system `python3`):
+
+```bash
+install -m 755 bin/go60-battery /opt/homebrew/bin/go60-battery
+```
+
+Options: `--json`, `--raw` (the dongle's line), `--port /dev/cu.usbmodemXXXX`
+(skip auto-detection, which looks up the "Go60 Dongle" USB device in `ioreg`).
+A half shows "not connected" while it is off or asleep and disconnected.
+
+To flash just the dongle with this:
+
+1. Download the `go60-dongle-firmware` artifact from the Actions run and unzip it.
+2. Double-tap the XIAO's reset button; a `XIAO-BOOT` drive mounts.
+3. `cp go60_dongle.uf2 /Volumes/XIAO-BOOT/` — the XIAO reboots by itself (macOS
+   may warn the disk was not ejected properly; that's expected).
+4. The halves reconnect on their own (bonds are kept). Press a key on each half,
+   then run `go60-battery`.
 
 ## Notes / troubleshooting
 
